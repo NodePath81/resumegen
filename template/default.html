@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>{{.Name}} - {{.Title}}</title>
+<!-- Font Awesome 6 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+<style>
+  :root{
+    --bg: #ffffff;
+    --fg: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-strong:#1e40af;
+    --section-bg:#eff6ff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1220;
+      --fg:#e5e7eb;
+      --muted:#94a3b8;
+      --border:#334155;
+      --accent:#60a5fa;
+      --accent-strong:#93c5fd;
+      --section-bg:#0b1a36;
+    }
+  }
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,Microsoft YaHei,\5FAE\8F6F\96C5\9ED1;
+  }
+  .container{max-width:820px;margin:40px auto;padding:0 20px}
+  h1,h2,h3{margin:0 0 6px}
+  h1{font-size:28px;font-weight:700}
+  .title{font-size:18px;color:var(--muted);font-weight:600}
+  h2{margin-top:28px;padding-bottom:6px;border-bottom:2px solid var(--border);color:var(--accent-strong);display:flex;align-items:center;gap:8px}
+  .meta{color:var(--muted)}
+  .header{display:flex;align-items:flex-start;gap:20px}
+  .logo img,.logo-placeholder{width:72px;height:72px;border-radius:12px;border:1px solid var(--border);background:var(--section-bg);object-fit:cover}
+  .logo-placeholder{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;font-weight:600}
+  .name-block{flex:1 1 auto;min-width:0}
+  .name-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  /* 2x2 grid for contacts */
+  .contacts{list-style:none;margin:8px 0 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+  .contact-item{display:flex;align-items:center;gap:6px}
+  .icon{width:1.15em;display:inline-block;text-align:center;color:var(--accent)}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--section-bg);border:1px solid var(--border);font-size:13px}
+</style>
+<div class="container">
+  <div class="header">
+    <div class="logo">
+      {{if .Logo}}
+        <img src="{{.Logo}}" alt="个人标识" />
+      {{else}}
+        <div class="logo-placeholder">LOGO</div>
+      {{end}}
+    </div>
+    <div class="name-block">
+      <div class="name-row">
+        <h1>{{.Name}}</h1>
+        <div class="title">{{.Title}}</div>
+      </div>
+      <ul class="contacts meta">
+        <li class="contact-item"><i class="icon fa-regular fa-envelope"></i><span>{{.Email}}</span></li>
+        <li class="contact-item"><i class="icon fa-solid fa-phone"></i><span>{{.Phone}}</span></li>
+        <li class="contact-item"><i class="icon fa-solid fa-globe"></i><span><a href="{{.Website}}">{{.Website}}</a></span></li>
+        <li class="contact-item"><i class="icon fa-solid fa-location-dot"></i><span>{{.Location}}</span></li>
+      </ul>
+    </div>
+  </div>
+  {{if .Summary}}
+  <h2><i class="icon fa-solid fa-user"></i>简介</h2>
+  <p>{{.Summary}}</p>
+  {{end}}
+  {{if .Skills}}
+  <h2><i class="icon fa-solid fa-screwdriver-wrench"></i>技能</h2>
+  <p>{{range $i, $s := .Skills}}{{if $i}}，{{end}}<span class="chip">{{$s}}</span>{{end}}</p>
+  {{end}}
+  {{if .Experience}}
+  <h2><i class="icon fa-solid fa-briefcase"></i>工作经历</h2>
+  {{range .Experience}}
+    <h3>{{.Role}} · {{.Company}} <span class="meta">（{{.Start}} – {{.End}}）</span></h3>
+    {{if .Bullets}}<ul>{{range .Bullets}}<li>{{.}}</li>{{end}}</ul>{{end}}
+  {{end}}
+  {{end}}
+  {{if .Projects}}
+  <h2><i class="icon fa-solid fa-diagram-project"></i>项目</h2>
+  {{range .Projects}}
+    <h3>{{.Name}} {{if .Link}}<a href="{{.Link}}"><i class="fa-solid fa-link"></i> 链接</a>{{end}}</h3>
+    <p>{{.Desc}}</p>
+  {{end}}
+  {{end}}
+  {{if .Education}}
+  <h2><i class="icon fa-solid fa-graduation-cap"></i>教育</h2>
+  {{range .Education}}
+    <p><strong>{{.School}}</strong> — {{.Degree}}（{{.Start}}–{{.End}}）</p>
+  {{end}}
+  {{end}}
+</div>
+</html>
