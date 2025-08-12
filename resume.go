@@ -1,16 +1,22 @@
 package main
 
+// Skill represents a skill item with a keyword and a specification/description.
+type Skill struct {
+	Keyword string `yaml:"keyword" json:"keyword"`
+	Spec    string `yaml:"spec" json:"spec"`
+}
+
 type Resume struct {
-	Logo       string   `yaml:"logo" json:"logo"`
-	LogoMime   string   `yaml:"logo_mime" json:"logo_mime"`
-	Name       string   `yaml:"name" json:"name"`
-	Title      string   `yaml:"title" json:"title"`
-	Email      string   `yaml:"email" json:"email"`
-	Phone      string   `yaml:"phone" json:"phone"`
-	Website    string   `yaml:"website" json:"website"`
-	Location   string   `yaml:"location" json:"location"`
-	Summary    string   `yaml:"summary" json:"summary"`
-	Skills     []string `yaml:"skills" json:"skills"`
+	Logo       string  `yaml:"logo" json:"logo"`
+	LogoMime   string  `yaml:"logo_mime" json:"logo_mime"`
+	Name       string  `yaml:"name" json:"name"`
+	Title      string  `yaml:"title" json:"title"`
+	Email      string  `yaml:"email" json:"email"`
+	Phone      string  `yaml:"phone" json:"phone"`
+	Website    string  `yaml:"website" json:"website"`
+	Location   string  `yaml:"location" json:"location"`
+	Summary    string  `yaml:"summary" json:"summary"`
+	Skills     []Skill `yaml:"skills" json:"skills"`
 	Experience []struct {
 		Company string   `yaml:"company" json:"company"`
 		Role    string   `yaml:"role" json:"role"`

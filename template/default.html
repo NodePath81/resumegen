@@ -48,6 +48,12 @@
   .contact-item{display:flex;align-items:center;gap:6px}
   .icon{width:1.15em;display:inline-block;text-align:center;color:var(--accent)}
   .chip{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--section-bg);border:1px solid var(--border);font-size:13px}
+  /* Skills list */
+  .skills-list{list-style:none;margin:8px 0 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:6px}
+  .skill-item{display:flex;align-items:flex-start;gap:8px}
+  .skill-keyword{font-weight:600}
+  .skill-keyword::after{content:": ";color:var(--muted)}
+  .skill-spec{color:var(--muted)}
 </style>
 <div class="container">
   <div class="header">
@@ -77,7 +83,14 @@
   {{end}}
   {{if .Skills}}
   <h2><i class="icon fa-solid fa-screwdriver-wrench"></i>技能</h2>
-  <p>{{range $i, $s := .Skills}}{{if $i}}，{{end}}<span class="chip">{{$s}}</span>{{end}}</p>
+  <ul class="skills-list">
+    {{range .Skills}}
+      <li class="skill-item">
+        <span class="skill-keyword">{{.Keyword}}</span>
+        <span class="skill-spec">{{.Spec}}</span>
+      </li>
+    {{end}}
+  </ul>
   {{end}}
   {{if .Experience}}
   <h2><i class="icon fa-solid fa-briefcase"></i>工作经历</h2>
