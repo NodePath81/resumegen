@@ -137,6 +137,20 @@ func main() {
 		resume.Logo = normalizeLogo(resume.Logo, resume.LogoMime)
 	}
 
+	// Normalize empty collections to nil so template 'len' works cleanly
+	if len(resume.Skills) == 0 {
+		resume.Skills = nil
+	}
+	if len(resume.Experience) == 0 {
+		resume.Experience = nil
+	}
+	if len(resume.Projects) == 0 {
+		resume.Projects = nil
+	}
+	if len(resume.Education) == 0 {
+		resume.Education = nil
+	}
+
 	// Parse template
 	tpl, err := template.New(filepath.Base(templatePath)).ParseFiles(templatePath)
 	if err != nil {

@@ -81,7 +81,7 @@
   <h2><i class="icon fa-solid fa-user"></i>简介</h2>
   <p>{{.Summary}}</p>
   {{end}}
-  {{if .Skills}}
+  {{if gt (len .Skills) 0}}
   <h2><i class="icon fa-solid fa-screwdriver-wrench"></i>技能</h2>
   <ul class="skills-list">
     {{range .Skills}}
@@ -92,21 +92,21 @@
     {{end}}
   </ul>
   {{end}}
-  {{if .Experience}}
+  {{if gt (len .Experience) 0}}
   <h2><i class="icon fa-solid fa-briefcase"></i>工作经历</h2>
   {{range .Experience}}
     <h3>{{.Role}} · {{.Company}} <span class="meta">（{{.Start}} – {{.End}}）</span></h3>
     {{if .Bullets}}<ul>{{range .Bullets}}<li>{{.}}</li>{{end}}</ul>{{end}}
   {{end}}
   {{end}}
-  {{if .Projects}}
+  {{if gt (len .Projects) 0}}
   <h2><i class="icon fa-solid fa-diagram-project"></i>项目</h2>
   {{range .Projects}}
     <h3>{{.Name}} {{if .Link}}<a href="{{.Link}}"><i class="fa-solid fa-link"></i> 链接</a>{{end}}</h3>
     <p>{{.Desc}}</p>
   {{end}}
   {{end}}
-  {{if .Education}}
+  {{if gt (len .Education) 0}}
   <h2><i class="icon fa-solid fa-graduation-cap"></i>教育</h2>
   {{range .Education}}
     <p><strong>{{.School}}</strong> — {{.Degree}}（{{.Start}}–{{.End}}）</p>
