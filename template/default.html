@@ -112,5 +112,13 @@
     <p><strong>{{.School}}</strong> — {{.Degree}}（{{.Start}}–{{.End}}）</p>
   {{end}}
   {{end}}
+  {{if gt (len .Addition) 0}}
+  <h2><i class="icon fa-solid fa-award"></i>附加</h2>
+  <ul>
+    {{range .Addition}}
+      <li>{{.}}</li>
+    {{end}}
+  </ul>
+  {{end}}
 </div>
 </html>

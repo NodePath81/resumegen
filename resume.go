@@ -36,4 +36,5 @@ type Resume struct {
 		Link string `yaml:"link" json:"link"`
 		Desc string `yaml:"desc" json:"desc"`
 	} `yaml:"projects" json:"projects"`
+	Addition []string `yaml:"addition" json:"addition"`
 }

@@ -150,6 +150,9 @@ func main() {
 	if len(resume.Education) == 0 {
 		resume.Education = nil
 	}
+	if len(resume.Addition) == 0 {
+		resume.Addition = nil
+	}
 
 	// Parse template
 	tpl, err := template.New(filepath.Base(templatePath)).ParseFiles(templatePath)
