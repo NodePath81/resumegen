@@ -57,13 +57,11 @@
 </style>
 <div class="container">
   <div class="header">
+    {{if .Logo}}
     <div class="logo">
-      {{if .Logo}}
-        <img src="{{.Logo}}" alt="个人标识" />
-      {{else}}
-        <div class="logo-placeholder">LOGO</div>
-      {{end}}
+      <img src="{{.Logo}}" alt="Logo" />
     </div>
+    {{end}}
     <div class="name-block">
       <div class="name-row">
         <h1>{{.Name}}</h1>

@@ -1,14 +1,11 @@
 package main
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"html/template"
-	"mime"
-	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -52,60 +49,63 @@ func ensureDir(dir string) error {
 	return os.MkdirAll(dir, 0o755)
 }
 
-func normalizeLogo(logo string, logoMime string) string {
-	if logo == "" {
-		return logo
+// resolveLogoURL converts a provided logo value into a URL suitable for HTML <img src>.
+// Supported inputs:
+// - http/https/file URL: returned as-is
+// - local filesystem path: returned as a relative path from the output directory
+// - empty: returned empty
+// Data URIs are not supported and will be warned and ignored.
+func resolveLogoURL(logoValue string, outputDir string) (string, []string) {
+	var warnings []string
+	if logoValue == "" {
+		return "", warnings
 	}
-	// already a data URL
-	if strings.HasPrefix(logo, "data:") {
-		return logo
+	if strings.HasPrefix(logoValue, "data:") {
+		warnings = append(warnings, "Logo data URI is not supported anymore. Please provide an http(s) URL or a local file path.")
+		return "", warnings
 	}
-	// http/https URL
-	if u, err := url.Parse(logo); err == nil && (u.Scheme == "http" || u.Scheme == "https") {
-		return logo
-	}
-	// local file path
-	if data, err := os.ReadFile(logo); err == nil {
-		mimeType := logoMime
-		if mimeType == "" {
-			if byExt := mime.TypeByExtension(strings.ToLower(filepath.Ext(logo))); byExt != "" {
-				mimeType = byExt
-			} else {
-				mimeType = http.DetectContentType(data)
-			}
+	if u, err := url.Parse(logoValue); err == nil && u.Scheme != "" {
+		switch u.Scheme {
+		case "http", "https", "file":
+			return logoValue, warnings
+		default:
+			warnings = append(warnings, fmt.Sprintf("Unsupported logo URL scheme: %s", u.Scheme))
+			return "", warnings
 		}
-		if mimeType == "" {
-			mimeType = "image/png"
-		}
-		b64 := base64.StdEncoding.EncodeToString(data)
-		return fmt.Sprintf("data:%s;base64,%s", mimeType, b64)
 	}
-	// raw base64 payload
-	if decoded, err := base64.StdEncoding.DecodeString(logo); err == nil {
-		mimeType := logoMime
-		if mimeType == "" {
-			mimeType = http.DetectContentType(decoded)
-			if mimeType == "application/octet-stream" || mimeType == "" {
-				mimeType = "image/png"
-			}
-		}
-		b64 := base64.StdEncoding.EncodeToString(decoded)
-		return fmt.Sprintf("data:%s;base64,%s", mimeType, b64)
+	// Treat as local file path
+	if _, err := os.Stat(logoValue); err != nil {
+		warnings = append(warnings, fmt.Sprintf("Logo file does not exist: %s", logoValue))
+		return "", warnings
 	}
-	// raw base64 without padding
-	if decoded, err := base64.RawStdEncoding.DecodeString(logo); err == nil {
-		mimeType := logoMime
-		if mimeType == "" {
-			mimeType = http.DetectContentType(decoded)
-			if mimeType == "application/octet-stream" || mimeType == "" {
-				mimeType = "image/png"
-			}
-		}
-		b64 := base64.StdEncoding.EncodeToString(decoded)
-		return fmt.Sprintf("data:%s;base64,%s", mimeType, b64)
+	rel, err := filepath.Rel(outputDir, logoValue)
+	if err != nil {
+		warnings = append(warnings, fmt.Sprintf("Failed to compute relative path for logo: %v", err))
+		return "", warnings
 	}
-	// Fallback: treat as URL even if no scheme
-	return logo
+	// Use forward slashes for HTML
+	rel = filepath.ToSlash(rel)
+	return rel, warnings
+}
+
+func validateResume(resume *Resume) (warnings []string, errs []string) {
+	if strings.TrimSpace(resume.Name) == "" {
+		errs = append(errs, "Name is required.")
+	}
+	if strings.TrimSpace(resume.Title) == "" {
+		errs = append(errs, "Title is required.")
+	}
+	if strings.TrimSpace(resume.Email) != "" {
+		if !strings.Contains(resume.Email, "@") || strings.Contains(resume.Email, " ") {
+			warnings = append(warnings, "Email looks invalid.")
+		}
+	}
+	if strings.TrimSpace(resume.Website) != "" {
+		if u, err := url.Parse(resume.Website); err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+			warnings = append(warnings, "Website must be a valid http(s) URL.")
+		}
+	}
+	return warnings, errs
 }
 
 func main() {
@@ -132,10 +132,16 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Normalize logo to data URL if needed
-	if resume.Logo != "" {
-		resume.Logo = normalizeLogo(resume.Logo, resume.LogoMime)
-	}
+	// Validate base fields
+	vWarns, vErrs := validateResume(resume)
+
+	// Resolve logo to a standard URL or relative path; collect warnings
+	// Note: compute against the absolute output directory for stable relative paths
+	absOut, _ := filepath.Abs(outputPath)
+	outDir := filepath.Dir(absOut)
+	logoURL, lWarns := resolveLogoURL(resume.Logo, outDir)
+	resume.Logo = logoURL
+	vWarns = append(vWarns, lWarns...)
 
 	// Normalize empty collections to nil so template 'len' works cleanly
 	if len(resume.Skills) == 0 {
@@ -152,6 +158,17 @@ func main() {
 	}
 	if len(resume.Addition) == 0 {
 		resume.Addition = nil
+	}
+
+	// Report validation messages
+	for _, w := range vWarns {
+		fmt.Fprintf(os.Stderr, "Warning: %s\n", w)
+	}
+	if len(vErrs) > 0 {
+		for _, e := range vErrs {
+			fmt.Fprintf(os.Stderr, "Error: %s\n", e)
+		}
+		os.Exit(1)
 	}
 
 	// Parse template
