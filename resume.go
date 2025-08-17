@@ -16,6 +16,7 @@ type Resume struct {
 	Website    string  `yaml:"website" json:"website"`
 	Location   string  `yaml:"location" json:"location"`
 	Summary    string  `yaml:"summary" json:"summary"`
+	Languages  []Skill `yaml:"languages" json:"languages"`
 	Skills     []Skill `yaml:"skills" json:"skills"`
 	Experience []struct {
 		Company string   `yaml:"company" json:"company"`
@@ -32,9 +33,12 @@ type Resume struct {
 		End    string `yaml:"end" json:"end"`
 	} `yaml:"education" json:"education"`
 	Projects []struct {
-		Name string `yaml:"name" json:"name"`
-		Link string `yaml:"link" json:"link"`
-		Desc string `yaml:"desc" json:"desc"`
+		Name    string   `yaml:"name" json:"name"`
+		Link    string   `yaml:"link" json:"link"`
+		Start   string   `yaml:"start" json:"start"`
+		End     string   `yaml:"end" json:"end"`
+		Desc    string   `yaml:"desc" json:"desc"`
+		Bullets []string `yaml:"bullets" json:"bullets"`
 	} `yaml:"projects" json:"projects"`
 	Addition []string `yaml:"addition" json:"addition"`
 }

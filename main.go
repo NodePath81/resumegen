@@ -92,9 +92,6 @@ func validateResume(resume *Resume) (warnings []string, errs []string) {
 	if strings.TrimSpace(resume.Name) == "" {
 		errs = append(errs, "Name is required.")
 	}
-	if strings.TrimSpace(resume.Title) == "" {
-		errs = append(errs, "Title is required.")
-	}
 	if strings.TrimSpace(resume.Email) != "" {
 		if !strings.Contains(resume.Email, "@") || strings.Contains(resume.Email, " ") {
 			warnings = append(warnings, "Email looks invalid.")
@@ -159,6 +156,9 @@ func main() {
 	if len(resume.Addition) == 0 {
 		resume.Addition = nil
 	}
+	if len(resume.Languages) == 0 {
+		resume.Languages = nil
+	}
 
 	// Report validation messages
 	for _, w := range vWarns {
@@ -171,8 +171,11 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Parse template
-	tpl, err := template.New(filepath.Base(templatePath)).ParseFiles(templatePath)
+	// Parse template with helpers
+	funcs := template.FuncMap{
+		"safe": func(s string) template.HTML { return template.HTML(s) },
+	}
+	tpl, err := template.New(filepath.Base(templatePath)).Funcs(funcs).ParseFiles(templatePath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to parse template: %v\n", err)
 		os.Exit(1)
